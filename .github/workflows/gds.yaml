@@ -4,11 +4,16 @@ on:
   push:
   workflow_dispatch:
 
+# Force GitHub Actions JavaScript actions to run on Node.js 24
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
   gds:
     runs-on: ubuntu-24.04
+
     steps:
-      - name: checkout repo
+      - name: Checkout repo
         uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -16,7 +21,7 @@ jobs:
       - name: Read top module name
         id: top_module
         run: |
-          echo TOP_MODULE=`yq '.project.top_module' info.yaml` | tee $GITHUB_OUTPUT
+          echo "TOP_MODULE=$(yq '.project.top_module' info.yaml)" >> $GITHUB_OUTPUT
 
       - name: Create and publish the GDS artifact
         uses: TinyTapeout/tt-gds-action/custom_gds@ttsky26a
@@ -30,6 +35,7 @@ jobs:
   precheck:
     needs: gds
     runs-on: ubuntu-24.04
+
     steps:
       - name: Run Tiny Tapeout Precheck
         uses: TinyTapeout/tt-gds-action/precheck@ttsky26a
@@ -37,8 +43,11 @@ jobs:
   viewer:
     needs: gds
     runs-on: ubuntu-24.04
+
     permissions:
-      pages: write      # to deploy to Pages
-      id-token: write   # to verify the deployment originates from an appropriate source
+      pages: write
+      id-token: write
+
     steps:
-      - uses: TinyTapeout/tt-gds-action/viewer@ttsky26a
+      - name: Launch Viewer
+        uses: TinyTapeout/tt-gds-action/viewer@ttsky26a
